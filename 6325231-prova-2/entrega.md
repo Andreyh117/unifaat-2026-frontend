@@ -11,3 +11,7 @@ RA: 6325165
 Integrante 3
 Nome: Fábio Panosian
 RA: 6325250
+
+Integrante 4
+Nome: Lucas José Rocha
+RA: 6325123
