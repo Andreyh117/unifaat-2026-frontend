@@ -6,14 +6,14 @@ Tool: buscar_mensagens
 
 Por que no Service: a Tool é só um entrypoint (como Controller, Event, Job e Command): ela valida a entrada com o `zod` e delega. A consulta (`Op.iLike` na tabela `messages`, ordenada por `date DESC`) fica no `MessageSearchService` porque outros entrypoints podem precisar dela: um `GET /api/mensagens/busca` num Controller (com cache, igual ao `ReportController`), um Command de terminal ou um Event do websocket para busca no chat. Com a consulta no Service, existe um único lugar para corrigir/otimizar (índice, limite, formato `autor`/`mensagem`/`horario`), e a Tool continua sem SQL.
 
-Por que o servidor não tem IA: o servidor MCP é passivo; ele só responde `tools/list` (nome, description e schema de cada Tool) e `tools/call` (executa o `handle` com os argumentos recebidos). Quem lê a pergunta do usuário, lê as descriptions e decide qual Tool chamar e com quais argumentos é o agente no harness (Claude Code, Cursor...), que tem o modelo. Por isso a `description` é o prompt da Tool: é o único texto que a IA vê. E por isso o mesmo `nodemcp` serve a qualquer harness/modelo, sem chave de API e sem custo de IA no servidor.
+Por que o servidor não tem IA: o servidor MCP é passivo; ele só responde `tools/list` (nome, description e schema de cada Tool) e `tools/call` (executa o `handle` com os argumentos recebidos). Quem lê a pergunta do usuário, lê as descriptions e decide qual Tool chamar e com quais argumentos é o agente no harness (o programa de IA que a pessoa usa), que tem o modelo. Por isso a `description` é o prompt da Tool: é o único texto que a IA vê. E por isso o mesmo `nodemcp` serve a qualquer harness/modelo, sem chave de API e sem custo de IA no servidor.
 
 ## A description decide
 
 - **Vaga:** `Busca mensagens.`
 - **Completa:** a `DESCRIPTION` de `src/app/Tools/BuscarMensagensTool.js` (o que faz, quando usar com palavras-chave, o que retorna, o que não faz e os argumentos).
 
-Harness: Claude Code, conectado com `claude mcp add --transport http unifaat http://localhost:3003/mcp`. Para cada versão troquei a `description` no código e reiniciei o `nodemcp` (`docker compose restart nodemcp-container`); conferi no `tools/list` que a description servida era a esperada. Nenhuma pergunta cita o nome da Tool.
+Harness: um agente de IA (harness) conectado ao `nodemcp` em `http://localhost:3003/mcp` (transporte http). Para cada versão troquei a `description` no código e reiniciei o `nodemcp` (`docker compose restart nodemcp-container`); conferi no `tools/list` que a description servida era a esperada. Nenhuma pergunta cita o nome da Tool.
 
 | Pergunta | Description vaga | Description completa |
 | -------- | ---------------- | -------------------- |
@@ -27,5 +27,5 @@ Conclusão: com a description vaga a IA acertou quase tudo porque o **nome** `bu
 
 ## Prints
 
-- `tools-list.png`: o Claude Code conectado ao `unifaat` listando as 6 Tools (as 5 da aula + `buscar_mensagens`)
+- `tools-list.png`: o harness conectado ao `unifaat` listando as 6 Tools (as 5 da aula + `buscar_mensagens`)
 - `buscar-mensagens.png`: a pergunta "alguém comentou sobre docker no chat da turma?" respondida com a chamada `buscar_mensagens({"termo": "docker"})` visível
