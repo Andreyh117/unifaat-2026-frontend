@@ -13,5 +13,5 @@ Nome: Fábio Panosian
 RA: 6325250
 
 Integrante 4
-Nome: Lucas José Rocha
+Nome: Lucas José Campos da Rocha
 RA: 6325123
